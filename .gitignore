@@ -2,3 +2,5 @@
 __pycache__/
 *.pyc
 .claude/settings.local.json
+# Generated CAD exports (rebuild with: uv run python parts/<part>.py)
+exports/
