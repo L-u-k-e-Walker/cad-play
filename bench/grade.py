@@ -10,7 +10,7 @@ Expects bench_out/<id>/<id>.py (written by the agent under test). For each case:
              dimensional sketch constraint, feature length and pattern count driven by an
              expression;
              required feature types present
-  geometry   single valid solid; volume within 0.01 %; bbox within 0.01 mm; probe points
+  geometry   single valid, non-self-intersecting solid; volume within 0.01 %; bbox within 0.01 mm; probe points
   workable   apply the case's edit to Params, recompute: no errors, valid single solid,
              volume within 0.01 %, edit probe points
 Writes bench_out/<id>/grade.json; prints a summary table (and writes it to --md if given).
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "bench" / "cases"
 OUT = ROOT / "bench_out"
 sys.path.insert(0, str(ROOT / "freecad"))
-from fc_common import param_cell  # noqa: E402
+from fc_common import exact_bbox, param_cell, self_intersections  # noqa: E402
 
 VOL_TOL = 1e-4  # relative
 BBOX_TOL = 1e-2  # mm
@@ -87,14 +87,16 @@ def undriven_constraints(sk):
 
 
 def check_shape(g, group, shape, volume, solid, empty, bbox=None):
-    valid = shape.isValid() and len(shape.Solids) == 1
-    g.add(group, "single valid solid", valid, f"valid={shape.isValid()} solids={len(shape.Solids)}")
+    selfint = self_intersections(shape) if shape.Solids else "no solid"
+    valid = shape.isValid() and len(shape.Solids) == 1 and selfint is None
+    g.add(group, "single valid solid", valid,
+          f"valid={shape.isValid()} solids={len(shape.Solids)} self-intersection={selfint or 'none'}")
     if not valid and not shape.Solids:
         return
     v = shape.Volume
     g.add(group, "volume", abs(v - volume) / volume <= VOL_TOL, f"{v:.3f} vs {volume:.3f}")
     if bbox:
-        bb = shape.BoundBox
+        bb = exact_bbox(shape)
         got = [bb.XMin, bb.YMin, bb.ZMin, bb.XMax, bb.YMax, bb.ZMax]
         g.add(group, "bbox", all(abs(a - b) <= BBOX_TOL for a, b in zip(got, bbox)),
               f"{[round(x, 3) for x in got]}")

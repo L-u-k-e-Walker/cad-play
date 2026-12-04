@@ -31,7 +31,7 @@ isn't enforced.
   conflicting or redundant constraints; Params sheet with the required keys at their
   nominal values; every dimensional constraint, Pad/Pocket length, Hole size and pattern
   count driven by an expression; the required feature types are present
-- **geometry**: a single valid solid; volume within 0.01 %; bbox within 0.01 mm; probe
+- **geometry**: a single valid solid that passes FreeCAD's self-intersection check; volume within 0.01 %; bbox within 0.01 mm (tight bbox, not FreeCAD's loose one); probe
   points (must be solid / must be empty)
 - **workable**: apply the hidden edit to Params and recompute. No errors, a valid solid,
   the volume matches, and the edit probe points are right

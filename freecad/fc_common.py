@@ -201,23 +201,50 @@ def hole(body, name, sketch, dia_expr, cbore_dia_expr=None, cbore_depth_expr=Non
 
 # ---------- check and save ----------
 
+def exact_bbox(shape):
+    """Tight bounding box. shape.BoundBox can be loose on spline surfaces (e.g. a helix sweep)."""
+    try:
+        return shape.optimalBoundingBox()
+    except Exception:  # very old FreeCAD
+        return shape.BoundBox
+
+
+def self_intersections(shape):
+    """None if the shape passes FreeCAD's full check including self-intersection, else the report.
+
+    isValid() does not catch self-intersection: a spring with pitch < wire diameter is
+    'valid' but its coils overlap and its volume counts the overlap twice.
+    """
+    try:
+        shape.check(True)
+        return None
+    except Exception as e:  # check() raises with a text report on failure
+        lines = [ln.strip() for ln in str(e).splitlines() if ln.strip()]
+        issues = [ln for ln in lines if not ln.endswith(":")] or lines or [str(e)]
+        return f"{len(issues)} issue(s), first: {issues[0][:120]}"
+
+
 def finish(doc, body, name, stl=False):
     """Recompute, check, report and save exports/<name>.FCStd + .step (+ .stl).
 
-    Exits non-zero if any feature errors, the solid is invalid, or a sketch is not
-    fully constrained / has conflicts or redundancies.
+    Exits non-zero if any feature errors, the solid is invalid or self-intersecting,
+    or a sketch is not fully constrained / has conflicts or redundancies.
     """
     doc.recompute()
     problems = [f"{o.Name}: {o.State}" for o in doc.Objects
                 if "Invalid" in o.State or "Error" in o.State]
     shape = body.Shape
-    bb = shape.BoundBox
-    print(f"Valid: {shape.isValid()}  Solids: {len(shape.Solids)}")
+    bb = exact_bbox(shape)
+    selfint = self_intersections(shape)
+    print(f"Valid: {shape.isValid()}  Solids: {len(shape.Solids)}  "
+          f"Self-intersection check: {'OK' if selfint is None else selfint}")
     print(f"Volume: {shape.Volume:.3f} mm^3")
     print(f"BBox: X {bb.XMin:.3f}..{bb.XMax:.3f}  Y {bb.YMin:.3f}..{bb.YMax:.3f}  "
           f"Z {bb.ZMin:.3f}..{bb.ZMax:.3f}")
     if not shape.isValid() or len(shape.Solids) != 1:
         problems.append("body is not a single valid solid")
+    if selfint is not None:
+        problems.append(f"body fails the self-intersection check ({selfint})")
     for sk in (o for o in doc.Objects if o.TypeId == "Sketcher::SketchObject"):
         ok = sk.solve() == 0
         full = getattr(sk, "FullyConstrained", False)
