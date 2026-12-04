@@ -1,0 +1,44 @@
+id = "bolt_flange"
+tier = 3
+technique = "Counterbored Hole + PolarPattern driven by a count parameter"
+required_features = ["PartDesign::Pad", "PartDesign::Hole", "PartDesign::PolarPattern"]
+
+spec = """
+Round bolt flange. Machined, so STEP only.
+
+| Item | Value |
+|---|---|
+| Disc | dia 60, 8 thick |
+| Centre bore | dia 20, through |
+| Bolt holes | 6x M5 on a pitch circle dia 45, equally spaced, first hole on +X |
+| Clearance | dia 5.5 through (ISO 273 medium) |
+| Counterbore | dia 9.5 x 5.4 deep from the top face (house rule: ISO 4762 M5 dk 8.5 + 1.0, k 5.0 + 0.4); floor 2.6 |
+
+Frame: axis on Z through the origin, bottom face on Z=0, counterbores open on +Z.
+No edge breaks. Edge checks: counterbore to outer edge 2.75, to centre bore 7.75.
+Model one bolt hole as a native counterbored Hole and repeat it with a PolarPattern.
+HOLE_COUNT is an integer count (put it in PARAMS as an int, e.g. 6, not 6.0) and must drive the
+pattern's occurrences.
+"""
+
+[params]
+OUTER_DIA = 60.0
+THICKNESS = 8.0
+BORE_DIA = 20.0
+PCD = 45.0
+HOLE_COUNT = 6
+CLEARANCE_DIA = 5.5
+CBORE_DIA = 9.5
+CBORE_DEPTH = 5.4
+
+[expected]
+volume = 17438.981
+bbox = [-30.0, -30.0, 0.0, 30.0, 30.0, 8.0]
+solid = [[19.486, 11.25, 4.0], [15.0, 0.0, 4.0], [27.0, 0.0, 1.0], [0.0, 28.0, 7.0]]
+empty = [[22.5, 0.0, 4.0], [11.25, 19.486, 1.0], [-22.5, 0.0, 1.0], [11.25, -19.486, 4.0], [27.0, 0.0, 7.0], [0.0, 0.0, 4.0]]
+
+[edit]
+params = { OUTER_DIA = 70.0, PCD = 50.0, HOLE_COUNT = 8 }
+volume = 24718.051
+solid = [[15.0, 0.0, 4.0], [23.097, 9.567, 4.0], [11.25, 19.486, 4.0]]
+empty = [[25.0, 0.0, 4.0], [17.678, 17.678, 4.0], [0.0, -25.0, 1.0], [-17.678, -17.678, 4.0]]

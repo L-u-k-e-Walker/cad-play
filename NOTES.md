@@ -26,3 +26,9 @@
 - Migrated test_block, l_bracket, mounting_plate. All three match the old build123d STEPs exactly (boolean diff 0 both ways, find_holes identical) and every sketch is fully constrained with no redundancies. The mounting plate's R4 corners are now drawn in the sketch instead of using a Fillet feature.
 - Edit test (change Params in the saved FCStd, recompute): all three recompute cleanly. Mounting plate at 80 × 30 × 8, R8, 66 pitch gives 18142.148 mm³, matching the hand calc of 18142.2.
 - Friction: `import Part` fails in FreeCAD's python unless `FreeCAD` was imported first.
+
+## Benchmark built (2026-12-03)
+- bench/ holds 6 cases across 3 tiers (standoff, slotted_plate, tray, flanged_bushing, bolt_flange, v_block), a build123d reference that verifies the answer key, and a FreeCAD-side grader covering build, structure, geometry and the workable/edit test. /run-bench proctors the part-designer agent through them one at a time.
+- All 12 answer-key volumes agree with hand calcs. Two probe points were wrong on first writing (inside a slot / counterbore after the edit), and reference.py caught both. My v_block edit hand calc forgot that a taller block lengthens the through-holes.
+- Grader validated: hand-written solutions pass 17/17. It catches an unconstrained sketch, a bare-number dimension, a hard-coded PolarPattern count (structure check added after the first negative test missed it) and a missing script.
+- fc_common: CADPLAY_EXPORTS output override; PARAMS ints are unitless counts and strings carry units ("90 deg"). PolarPattern Occurrences driven by an int Params cell works in FreeCAD 1.1.

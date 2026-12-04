@@ -1,0 +1,39 @@
+id = "flanged_bushing"
+tier = 2
+technique = "Revolution of a half profile with chamfers drawn in"
+required_features = ["PartDesign::Revolution"]
+
+spec = """
+Flanged bushing. Machined, so STEP only.
+
+| Item | Value |
+|---|---|
+| Flange | dia 20, 3 thick, at the bottom (Z = 0..3) |
+| Shaft | dia 12, overall length 15 including the flange (Z = 0..15) |
+| Bore | dia 8, through |
+| Chamfers | 0.5 x 45 deg on: the shaft's top outer edge, and both ends of the bore |
+
+Frame: axis on Z through the origin, flange bottom face on Z=0.
+No other edge breaks (the flange edges and the shaft-to-flange corner stay sharp).
+Model it as one Revolution of a half profile, with the chamfers drawn into the profile.
+"""
+
+[params]
+FLANGE_DIA = 20.0
+FLANGE_THICKNESS = 3.0
+SHAFT_DIA = 12.0
+LENGTH = 15.0
+BORE_DIA = 8.0
+CHAMFER = 0.5
+
+[expected]
+volume = 1534.537
+bbox = [-10.0, -10.0, 0.0, 10.0, 10.0, 15.0]
+solid = [[5.0, 0.0, 5.0], [8.0, 0.0, 1.5], [0.0, -5.5, 14.0], [4.2, 0.0, 7.5]]
+empty = [[0.0, 0.0, 5.0], [8.0, 0.0, 5.0], [5.9, 0.0, 14.9], [4.05, 0.0, 14.95], [4.05, 0.0, 0.05]]
+
+[edit]
+params = { SHAFT_DIA = 14.0, LENGTH = 20.0, BORE_DIA = 10.0 }
+volume = 1975.145
+solid = [[6.5, 0.0, 19.0], [5.5, 0.0, 10.0]]
+empty = [[7.5, 0.0, 10.0], [4.5, 0.0, 10.0], [0.0, 0.0, 20.5]]

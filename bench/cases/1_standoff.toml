@@ -1,0 +1,34 @@
+id = "standoff"
+tier = 1
+technique = "Pad of a circle, native through Hole"
+required_features = ["PartDesign::Pad", "PartDesign::Hole"]
+
+spec = """
+Round spacer (standoff) for an M3 screw. Machined, so STEP only (no STL).
+
+| Item | Value |
+|---|---|
+| Outer diameter | 10 |
+| Length | 15, along Z |
+| Through hole | dia 3.4 (ISO 273 medium clearance for M3), on the axis |
+
+Frame: axis on Z through the origin, bottom face on Z=0. No edge breaks.
+Model the hole as a native PartDesign Hole feature.
+"""
+
+[params]
+OUTER_DIA = 10.0
+LENGTH = 15.0
+HOLE_DIA = 3.4
+
+[expected]
+volume = 1041.909
+bbox = [-5.0, -5.0, 0.0, 5.0, 5.0, 15.0]
+solid = [[4.0, 0.0, 7.5], [0.0, -2.0, 0.5], [0.0, 4.9, 14.9]]
+empty = [[0.0, 0.0, 7.5], [5.5, 0.0, 7.5], [1.5, 0.0, 14.0], [0.0, 0.0, 15.5]]
+
+[edit]
+params = { OUTER_DIA = 12.0, LENGTH = 20.0 }
+volume = 2080.363
+solid = [[5.5, 0.0, 19.0]]
+empty = [[6.5, 0.0, 10.0], [0.0, 0.0, 10.0]]

@@ -1,0 +1,39 @@
+id = "slotted_plate"
+tier = 1
+technique = "Slot sketch (lines + arcs), through Pocket"
+required_features = ["PartDesign::Pad", "PartDesign::Pocket"]
+
+spec = """
+Adjustable mounting plate with two slots for M5 screws. Machined, so STEP only.
+
+| Item | Value |
+|---|---|
+| Plate | 80 (X) x 40 (Y) x 5 (Z), sharp corners |
+| Slots | 2, straight, running along X, through |
+| Slot width | 5.5 (ISO 273 medium clearance for M5) |
+| Slot travel | 15 (distance between the two arc centres of one slot) |
+| Slot spacing | 44 between the centres of the two slots, so slot centres at X = +/-22, Y = 0 |
+
+Frame: plate centred on X/Y, bottom face on Z=0.
+Edge check: outer arc centre at X = 29.5, 10.5 from the end (needs >= 1.5 x 5.5 = 8.25).
+"""
+
+[params]
+LENGTH = 80.0
+WIDTH = 40.0
+THICKNESS = 5.0
+SLOT_WIDTH = 5.5
+SLOT_TRAVEL = 15.0
+SLOT_SPACING = 44.0
+
+[expected]
+volume = 14937.417
+bbox = [-40.0, -20.0, 0.0, 40.0, 20.0, 5.0]
+solid = [[0.0, 0.0, 2.5], [22.0, 4.0, 2.5], [33.0, 0.0, 2.5], [-11.0, 0.0, 2.5]]
+empty = [[22.0, 0.0, 2.5], [29.0, 0.0, 2.5], [31.0, 0.0, 2.5], [-15.0, 0.0, 2.5], [-22.0, 2.5, 2.5]]
+
+[edit]
+params = { LENGTH = 100.0, SLOT_TRAVEL = 20.0, SLOT_SPACING = 60.0 }
+volume = 18662.417
+solid = [[15.0, 0.0, 2.5], [44.0, 0.0, 2.5]]
+empty = [[30.0, 0.0, 2.5], [39.0, 0.0, 2.5], [-21.0, 0.0, 2.5]]

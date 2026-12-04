@@ -1,0 +1,41 @@
+id = "tray"
+tier = 2
+technique = "Pocket from an offset rounded profile, fixed floor"
+required_features = ["PartDesign::Pad", "PartDesign::Pocket"]
+
+spec = """
+Open-top tray. 3D printed (FDM), so STEP + STL.
+
+| Item | Value |
+|---|---|
+| Outer size | 50 (X) x 40 (Y) x 20 (Z) |
+| Outer corners | sharp |
+| Wall thickness | 2 (all four sides) |
+| Floor thickness | 2 |
+| Inside vertical corners | R3 |
+
+Frame: tray centred on X/Y, bottom face on Z=0, open at the top (Z=20).
+No other rounds or chamfers. The pocket is 46 x 36 and 18 deep.
+Wall and floor must follow WALL and FLOOR when they are edited.
+Print orientation: floor on the bed (no overhangs).
+"""
+
+[params]
+LENGTH = 50.0
+WIDTH = 40.0
+HEIGHT = 20.0
+WALL = 2.0
+FLOOR = 2.0
+INNER_RADIUS = 3.0
+
+[expected]
+volume = 10331.062
+bbox = [-25.0, -20.0, 0.0, 25.0, 20.0, 20.0]
+solid = [[0.0, 0.0, 1.0], [24.0, 0.0, 10.0], [0.0, -19.0, 19.0], [22.5, 17.5, 10.0]]
+empty = [[0.0, 0.0, 10.0], [22.0, 0.0, 10.0], [21.5, 16.5, 10.0], [0.0, 0.0, 2.5]]
+
+[edit]
+params = { LENGTH = 70.0, HEIGHT = 30.0, WALL = 3.0 }
+volume = 23288.319
+solid = [[33.5, 0.0, 15.0], [0.0, 18.5, 28.0], [0.0, 0.0, 1.5]]
+empty = [[31.5, 0.0, 15.0], [0.0, 16.5, 28.0], [0.0, 0.0, 2.5]]

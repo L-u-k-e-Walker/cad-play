@@ -5,7 +5,8 @@ Run part scripts with FreeCAD's bundled Python:
 
 Conventions every part follows (see the existing scripts):
 - PARAMS dict at the top of the script is the single source of truth. It is copied
-  into a "Params" spreadsheet with one alias per key; every sketch dimension and
+  into a "Params" spreadsheet with one alias per key (float = mm, int = unitless count,
+  str = quantity with its unit, e.g. "90 deg"); every sketch dimension and
   feature length is an expression on that sheet, so the model is edited in FreeCAD by
   changing the sheet.
 - One PartDesign Body. Fully constrained sketches attached to origin planes (never to
@@ -16,6 +17,7 @@ Conventions every part follows (see the existing scripts):
 """
 
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -28,10 +30,22 @@ import Sketcher
 V = App.Vector
 C = Sketcher.Constraint
 ROOT = Path(__file__).resolve().parent.parent
-EXPORTS = ROOT / "exports"
+# CADPLAY_EXPORTS overrides the output folder (the benchmark uses it to keep runs out of exports/)
+EXPORTS = Path(os.environ.get("CADPLAY_EXPORTS", ROOT / "exports"))
 
 
 # ---------- document and parameters ----------
+
+def param_cell(value):
+    """Spreadsheet text for a PARAMS value: float -> mm, int -> unitless, str -> as given."""
+    if isinstance(value, bool):
+        raise TypeError("PARAMS values must be numbers or quantity strings")
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float):
+        return f"{value} mm"
+    return str(value)
+
 
 def new_document(name, params, note=""):
     """New document with a Params sheet (A: name, B: value aliased by name, C: note)."""
@@ -39,7 +53,7 @@ def new_document(name, params, note=""):
     sheet = doc.addObject("Spreadsheet::Sheet", "Params")
     for row, (key, value) in enumerate(params.items(), start=1):
         sheet.set(f"A{row}", key)
-        sheet.set(f"B{row}", f"{value} mm")
+        sheet.set(f"B{row}", param_cell(value))
         sheet.setAlias(f"B{row}", key)
     if note:
         sheet.set("C1", note)
@@ -215,7 +229,7 @@ def finish(doc, body, name, stl=False):
     if problems:
         sys.exit("FAILED: " + "; ".join(problems))
 
-    EXPORTS.mkdir(exist_ok=True)
+    EXPORTS.mkdir(parents=True, exist_ok=True)
     doc.saveAs(str(EXPORTS / f"{name}.FCStd"))
     Import.export([body], str(EXPORTS / f"{name}.step"))
     written = [f"{name}.FCStd", f"{name}.step"]

@@ -1,0 +1,47 @@
+id = "v_block"
+tier = 3
+technique = "Angle-constrained groove profile driven by an angle parameter, 4 counterbored Holes"
+required_features = ["PartDesign::Pad", "PartDesign::Pocket", "PartDesign::Hole"]
+
+spec = """
+V-block for holding round stock. Machined, so STEP only.
+
+| Item | Value |
+|---|---|
+| Block | 60 (X) x 50 (Y) x 30 (Z), sharp edges |
+| V-groove | along X, full length, centred on Y=0, cut into the top face |
+| Groove width at top | 20 |
+| Groove included angle | 90 deg, sharp bottom (depth follows: 10 at 90 deg) |
+| Holes | 4x M4 from the top, at X = +/-20, Y = +/-17.5 (in the flats either side of the groove) |
+| Clearance | dia 4.5 through (ISO 273 medium) |
+| Counterbore | dia 8.0 x 4.4 deep (house rule: ISO 4762 M4 dk 7.0 + 1.0, k 4.0 + 0.4) |
+
+Frame: block centred on X/Y, bottom face on Z=0, groove and counterbores open on +Z.
+The groove profile must be defined by GROOVE_WIDTH and GROOVE_ANGLE (an angle constraint),
+not by a depth, so editing the angle changes the depth. Put GROOVE_ANGLE in PARAMS as the
+string "90 deg". Edge checks: counterbore 3.5 from the groove edge and 3.5 from the side.
+"""
+
+[params]
+LENGTH = 60.0
+WIDTH = 50.0
+HEIGHT = 30.0
+GROOVE_WIDTH = 20.0
+GROOVE_ANGLE = "90 deg"
+HOLE_PITCH_X = 40.0
+HOLE_PITCH_Y = 35.0
+CLEARANCE_DIA = 4.5
+CBORE_DIA = 8.0
+CBORE_DEPTH = 4.4
+
+[expected]
+volume = 81486.726
+bbox = [-30.0, -25.0, 0.0, 30.0, 25.0, 30.0]
+solid = [[0.0, 0.0, 19.0], [0.0, 8.0, 25.0], [20.0, 20.5, 20.0], [0.0, 17.5, 29.0]]
+empty = [[0.0, 0.0, 25.0], [0.0, 4.0, 25.0], [20.0, 17.5, 10.0], [20.0, 20.5, 28.0], [-20.0, -17.5, 1.0]]
+
+[edit]
+params = { GROOVE_ANGLE = "60 deg", GROOVE_WIDTH = 24.0, HEIGHT = 40.0 }
+volume = 101885.634
+solid = [[0.0, 0.0, 18.0], [0.0, 8.0, 30.0]]
+empty = [[0.0, 0.0, 20.0], [0.0, 4.0, 30.0], [0.0, 11.0, 39.5]]
